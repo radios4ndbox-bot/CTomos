@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cv6xbZBNBXVcF6tq807cQYcMqRRkkQUaxtD9d27ILsA='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>CTomos · by StructuRad</title>
+<link rel="icon" type="image/svg+xml" href="assets/img/structurad-logo.svg">
+<meta name="theme-color" content="#0A1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/editor.css">
+<link rel="stylesheet" href="assets/css/referti.css">
+</head>
+<body>
+
+
+<nav>
+  <a class="nav-brand" href="#/progress">
+    <span class="nav-title"><span class="nav-logo" id="navLogo"></span><span><b>CTomos</b> <span class="by">· by StructuRad</span></span></span>
+    <span class="nav-sub">Hub personale di tomografia computerizzata</span>
+  </a>
+  <div class="nav-dock" id="navDock" hidden>
+    <span class="nav-tab-highlight" id="dockHighlight"></span>
+    <a class="dock-item" href="#/progress" data-rotta="progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v7"/><path d="M6.5 9.5L12 8l5.5 1.5"/><path d="M9.5 21l2.5-7 2.5 7"/></svg>
+      <span>CT progress</span></a>
+    <a class="dock-item" href="#/reports" data-rotta="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+      <span>CT reports</span></a>
+    <a class="dock-item" href="#/protocolli" data-rotta="protocolli">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="15" rx="2"/><path d="M8 5V4a1 1 0 0 1 1-1h10a2 2 0 0 1 2 2v12a1 1 0 0 1-1 1h-4"/><path d="M7 10h5M7 14h5"/></svg>
+      <span>Protocolli</span></a>
+    <a class="dock-item" href="#/sicurezza" data-rotta="sicurezza">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Sicurezza</span></a>
+  </div>
+  <div class="nav-right">
+    <span class="live-pill" id="pillSessione" hidden title="Logout automatico dopo 1 ora di inattività"><span class="live-dot"></span><span id="pillTempo">60:00</span></span>
+    <button class="btn-esci" id="btnEsci" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
+      Esci</button>
+  </div>
+</nav>
+
+<main class="views-port" id="viste">
+
+  <!-- ════ progetto non configurato ════ -->
+  <section class="vista vista-centro" data-vista="config" hidden>
+    <div class="auth-card pop-section">
+      <div class="auth-logo" data-logo></div>
+      <h1 class="auth-titolo"><b>CTomos</b></h1>
+      <p class="auth-sub">Progetto Supabase non ancora configurato.</p>
+      <p class="hint">Inserisci URL e chiave publishable in <code>assets/js/config.js</code>. Per verificare la rete usa la <a href="test.html">diagnostica</a>.</p>
+    </div>
+  </section>
+
+  <!-- ════ login ════ -->
+  <section class="vista vista-centro" data-vista="login" hidden>
+    <div class="sfondo-firma" data-sfondo-firma aria-hidden="true"></div>
+    <form class="auth-card pop-section" id="formLogin" autocomplete="on" novalidate>
+      <div class="auth-logo" data-logo></div>
+      <h1 class="auth-titolo"><b>CTomos</b></h1>
+      <p class="auth-sub auth-firma">by StructuRad</p>
+      <div class="avviso" id="msgLogin" hidden></div>
+
+      <div class="accesso-qr" id="pannelloQr">
+        <div class="qr-box" id="qrBox"><img id="qrImmagine" alt="QR per accedere con il telefono" hidden><span class="qr-attesa" id="qrAttesa">Preparazione…</span></div>
+        <div class="qr-codice">codice <b id="qrCodice">··</b></div>
+        <p class="qr-testo">Inquadra il QR con la fotocamera del <b>telefono registrato come chiave</b> e premi «Approva». Controlla che il codice sia lo stesso.</p>
+        <p class="qr-stato" id="qrStato" role="status"></p>
+        <button class="btn" type="button" id="btnNuovoQr" hidden>Genera un nuovo QR</button>
+        <button class="btn-link" type="button" id="btnAltriMetodi">Altri metodi: email e password</button>
+      </div>
+
+      <div id="pannelloPassword" hidden>
+        <div class="fields-colonna">
+          <label class="field"><span class="lab">Email</span>
+            <input type="email" id="inEmail" autocomplete="username" required spellcheck="false"></label>
+          <label class="field"><span class="lab">Password</span>
+            <input type="password" id="inPassword" autocomplete="current-password" required></label>
+          <button class="btn-primary btn-largo" type="submit" id="btnAccedi">Accedi</button>
+        </div>
+        <p class="hint auth-nota">Per entrare bastano email e password. Il codice dell'app authenticator serve solo per le impostazioni avanzate (telefoni chiave, PC, authenticator).</p>
+        <button class="btn-link" type="button" id="btnTornaQr">Torna all'accesso con QR</button>
+      </div>
+
+      <p class="hint auth-nota">Sessione non salvata: chiudendo la scheda esci. Logout automatico dopo 1 ora di inattività.</p>
+    </form>
+  </section>
+
+  <!-- ════ telefono: approvazione dell'accesso di un PC ════ -->
+  <section class="vista vista-centro" data-vista="approva" hidden>
+    <div class="auth-card pop-section">
+      <div class="auth-icona">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="16" y="9" width="5.5" height="11" rx="1.2"/></svg>
+      </div>
+      <h1 class="auth-titolo">Accesso a un PC</h1>
+      <p class="auth-sub" id="subApprova">Controlla che il codice sia lo stesso mostrato sul PC.</p>
+      <div class="avviso" id="msgApprova" hidden></div>
+      <div id="dettagliApprova" hidden>
+        <div class="codice-grande" id="codiceApprova">··</div>
+        <p class="hint auth-nota" id="infoApprova"></p>
+        <div class="fields-colonna">
+          <button class="btn-primary btn-largo" type="button" id="btnApprova">Approva</button>
+          <button class="btn btn-largo" type="button" id="btnRifiuta">Rifiuta</button>
+        </div>
+      </div>
+      <a class="btn-link" href="#/progress" id="lnkHubApprova">Vai all'hub</a>
+    </div>
+  </section>
+
+  <!-- ════ verifica TOTP ════ -->
+  <section class="vista vista-centro" data-vista="mfa" hidden>
+    <form class="auth-card pop-section" id="formMfa" novalidate>
+      <div class="auth-icona">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 10l1.8 1.8L14.8 8.3"/></svg>
+      </div>
+      <h1 class="auth-titolo">Secondo fattore</h1>
+      <p class="auth-sub">Inserisci il codice a 6 cifre dell'app authenticator.</p>
+      <div class="avviso" id="msgMfa" hidden></div>
+      <label class="field" id="campoFattore" hidden><span class="lab">Dispositivo</span>
+        <select id="selFattore"></select></label>
+      <input class="codice" id="inCodice" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" aria-label="Codice a 6 cifre">
+      <button class="btn-primary btn-largo" type="submit" id="btnVerificaMfa">Verifica</button>
+      <button class="btn-link" type="button" data-azione="annulla-login">Annulla ed esci</button>
+      <details class="auth-aiuto">
+        <summary>Ho perso il telefono</summary>
+        <p>Scegli l'altro dispositivo dall'elenco, se ne hai registrati due. Altrimenti segui la procedura di recupero nel README del progetto: si rimuove il fattore dalla dashboard Supabase e lo si registra di nuovo.</p>
+      </details>
+    </form>
+  </section>
+
+  <!-- ════ prima registrazione TOTP ════ -->
+  <section class="vista vista-centro" data-vista="registra" hidden>
+    <div class="auth-card auth-card-larga pop-section">
+      <h1 class="auth-titolo">Attiva il secondo fattore</h1>
+      <p class="auth-sub">Obbligatorio: senza, l'area privata resta chiusa.</p>
+      <div class="avviso" id="msgRegistra" hidden></div>
+      <div data-registrazione="primo"></div>
+      <button class="btn-link" type="button" data-azione="annulla-login">Annulla ed esci</button>
+    </div>
+  </section>
+
+  <!-- ════ area privata: esami ════ -->
+  <section class="vista page page-larga" data-vista="progress" hidden>
+    <div id="progressMappa">
+    <header class="page-head pop-section">
+      <div class="kicker">CT progress</div>
+      <h1>Mappa del corpo</h1>
+      <p class="lead">Scegli una zona sul modello o dall'elenco: dentro trovi gli esami e, con il prossimo passo, i tuoi appunti.</p>
+    </header>
+    <div class="avviso" id="avvisoUnFattore" hidden>
+      Hai un solo secondo fattore: se perdi il telefono resti fuori. <a href="#/sicurezza">Aggiungine un altro</a>.
+    </div>
+    <div class="progress-griglia">
+      <div class="corpo3d pop-section" id="mappaCorpo">
+        <div class="corpo3d-stato" id="statoMappa">Caricamento del modello…</div>
+        <button class="corpo3d-reimposta" id="btnVistaIniziale" type="button" title="Torna alla vista intera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          Vista iniziale</button>
+        <div class="corpo3d-aiuto">clicca una zona per avvicinarti</div>
+        <div class="corpo3d-fonte">Modello: BodyParts3D © DBCLS · CC BY 4.0</div>
+      </div>
+      <aside class="card pop-section pannello-zona">
+        <div class="card-head">
+          <span class="card-num" id="numZona">—</span><h2 class="card-title" id="titoloZona">Zone</h2>
+          <span class="spacer"></span>
+          <button class="btn-link" id="btnTutteZone" type="button" hidden>Tutte le zone</button>
+        </div>
+        <div class="card-body">
+          <div class="zone-chips" id="elencoZone"></div>
+          <div id="dettaglioZona" hidden>
+            <button class="btn-primary btn-largo apri-distretto" id="btnApriDistretto" type="button">Apri la sezione del distretto
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <ul class="esami-lista" id="listaEsami"></ul>
+            <p class="hint esami-vuoti" id="esamiVuoti" hidden>Nessun esame in questa zona: aggiungi il primo.</p>
+            <form class="nuovo-esame" id="formEsame" autocomplete="off">
+              <input type="text" id="inTitoloEsame" maxlength="120" placeholder="TC torace" aria-label="Nome del nuovo esame">
+              <button class="btn-primary" id="btnCreaEsame" type="submit">Aggiungi</button>
+            </form>
+            <div class="avviso" id="msgEsami" hidden></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+    </div>
+
+    <!-- distretto: modello 3D dedicato, esami e strutture -->
+    <div id="progressDistretto" hidden>
+      <header class="page-head pop-section distretto-testa">
+        <a class="esame-indietro" href="#/progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+          Mappa del corpo</a>
+        <div class="kicker">Distretto</div>
+        <h1 id="titoloDistretto">Distretto</h1>
+        <p class="lead">Passa sulle strutture per leggerne il nome, cliccale per isolarle. Sotto trovi gli esami del distretto con i loro appunti.</p>
+      </header>
+      <div class="progress-griglia">
+        <div class="corpo3d distretto3d pop-section" id="modelloDistretto">
+          <div class="corpo3d-stato" id="statoDistretto">Caricamento del modello…</div>
+          <button class="corpo3d-reimposta" id="btnVistaDistretto" type="button" title="Vista iniziale (anche con doppio clic)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Vista iniziale</button>
+          <div class="corpo3d-aiuto">trascina per ruotare · rotella per lo zoom · clic su una struttura per isolarla</div>
+          <div class="corpo3d-fonte">Modello: BodyParts3D © DBCLS · CC BY 4.0</div>
+          <button class="isolata" id="btnIsolata" type="button" hidden title="Mostra di nuovo tutte le strutture">
+            <span class="isolata-pallino"></span><span id="nomeIsolata"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="distretto-colonna">
+          <aside class="card pop-section" id="cardStrumentiDistretto" hidden>
+            <div class="card-head"><span class="card-num">↗</span><h2 class="card-title">Strumenti</h2></div>
+            <div class="card-body"><div class="strumenti-elenco" id="listaStrumentiDistretto"></div></div>
+          </aside>
+          <aside class="card pop-section dagli-appunti" id="cardAppuntiStruttura" hidden>
+            <div class="card-head"><span class="card-num">✦</span><h2 class="card-title" id="titoloAppuntiStruttura">Dagli appunti</h2><span class="spacer"></span><span class="badge" id="badgeAppuntiStruttura">—</span></div>
+            <div class="card-body"><ul class="appunti-risultati" id="listaAppuntiStruttura"></ul></div>
+          </aside>
+          <aside class="card pop-section">
+            <div class="card-head"><span class="card-num">01</span><h2 class="card-title">Esami</h2></div>
+            <div class="card-body">
+              <ul class="esami-lista" id="listaEsamiD"></ul>
+              <p class="hint esami-vuoti" id="esamiVuotiD" hidden>Nessun esame in questo distretto: aggiungi il primo.</p>
+              <form class="nuovo-esame" id="formEsameD" autocomplete="off">
+                <input type="text" id="inTitoloEsameD" maxlength="120" placeholder="TC torace" aria-label="Nome del nuovo esame">
+                <button class="btn-primary" id="btnCreaEsameD" type="submit">Aggiungi</button>
+              </form>
+              <div class="avviso" id="msgEsamiD" hidden></div>
+            </div>
+          </aside>
+          <aside class="card pop-section">
+            <div class="card-head"><span class="card-num">02</span><h2 class="card-title">Strutture</h2><span class="spacer"></span><span class="badge" id="badgeStrutture">—</span></div>
+            <div class="card-body"><div class="legenda" id="legendaDistretto"></div></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- esame aperto: albero delle pagine + pagina -->
+    <div id="progressEsame" class="esame-layout" hidden>
+      <aside class="esame-lato">
+        <a class="esame-indietro" id="lnkZona" href="#/progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+          <span id="lnkZonaNome">Zona</span></a>
+        <div class="esame-nome" id="nomeEsame" contenteditable="true" spellcheck="false" title="Clic per rinominare l'esame"></div>
+        <div class="kicker esame-kicker">Pagine di appunti</div>
+        <div class="albero" id="alberoPagine" role="navigation" aria-label="Pagine dell'esame"></div>
+        <p class="hint" id="alberoVuoto" hidden>Ancora nessuna pagina.</p>
+        <button class="albero-nuova" id="btnNuovaPagina" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nuova pagina</button>
+      </aside>
+
+      <section class="esame-pagina">
+        <div class="pagina-barra">
+          <div class="briciole" id="briciole" role="navigation" aria-label="Percorso"></div>
+          <span class="spacer"></span>
+          <span class="stato-salvataggio" id="statoSalvataggio" role="status"></span>
+        </div>
+
+        <div id="paginaAperta" hidden>
+          <h1 class="pagina-titolo" id="titoloPagina" contenteditable="true" spellcheck="true" data-placeholder="Senza titolo"></h1>
+          <div id="editorPagina"></div>
+          <p class="hint pagina-aiuto">«/» per inserire un blocco · <b>#</b> titolo · <b>-</b> elenco · <b>1.</b> numerato · <b>[]</b> checklist · <b>!</b> pitfall · <b>&gt;</b> nota · Ctrl+B / I / U per grassetto, corsivo, sottolineato · salvataggio automatico</p>
+        </div>
+
+        <div class="pagina-vuota" id="paginaVuota" hidden>
+          <h2>Inizia gli appunti di questo esame</h2>
+          <p class="lead">Puoi partire da una pagina vuota o creare la struttura di base: Anatomia, Protocollo e sequenze, Pitfall, Diagnosi differenziali, Score e misure.</p>
+          <div class="action-row">
+            <button class="btn-primary" id="btnStrutturaBase" type="button">Crea la struttura di base</button>
+            <button class="btn" id="btnPrimaPagina" type="button">Pagina vuota</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ════ CT reports ════ -->
+  <section class="vista page page-larga" data-vista="reports" hidden>
+    <div class="esame-layout referti-layout">
+      <aside class="esame-lato">
+        <div class="kicker esame-kicker">CT reports</div>
+        <div class="esame-nome referti-titolo-lato">Pre-referti</div>
+        <div class="referti-strumenti" id="elencoStrumenti" role="navigation" aria-label="Strumenti"></div>
+        <div class="albero" id="elencoReferti" role="navigation" aria-label="Pre-referti per esame"></div>
+        <p class="hint" id="refertiVuoti" hidden>Nessun esame ancora: creali in CT progress, dentro la sezione del distretto.</p>
+      </aside>
+
+      <section class="esame-pagina referto-area">
+        <div class="pagina-vuota" id="refertoVuoto">
+          <h2>Scegli un pre-referto</h2>
+          <p class="lead">A sinistra trovi gli esami divisi per distretto. Apri un pre-referto per compilarlo, oppure crea un modello nuovo con «+» accanto all'esame.</p>
+        </div>
+
+        <div class="strumento-aperto" id="strumentoAperto" hidden>
+          <div class="pagina-barra">
+            <div class="briciole" id="bricioleStrumento" role="navigation" aria-label="Percorso"></div>
+            <span class="spacer"></span>
+            <a class="btn" id="lnkStrumentoApri" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+              Apri il tool</a>
+          </div>
+          <h1 class="pagina-titolo strumento-titolo" id="titoloStrumento"></h1>
+          <p class="hint strumento-descr">Nome sui referti</p>
+          <form class="strumento-profilo" id="formProfiloStrumento" novalidate>
+            <p class="strumento-profilo-testo">Il tool firma i referti con il tuo nome. Scrivilo una volta: resta nel tuo account StructuRad e il tool si apre già con il tuo nome, senza telefono, anche in una finestra nuova.</p>
+            <div class="strumento-profilo-campi">
+              <label class="field"><span class="lab">Titolo</span>
+                <select id="selTitoloProfilo"><option value="Dr.">Dr.</option><option value="Dr.ssa">Dr.ssa</option><option value="">nessuno</option></select></label>
+              <label class="field"><span class="lab">Nome</span>
+                <input type="text" id="inNomeProfilo" maxlength="40" autocomplete="given-name" required></label>
+              <label class="field"><span class="lab">Cognome</span>
+                <input type="text" id="inCognomeProfilo" maxlength="40" autocomplete="family-name" required></label>
+            </div>
+            <div class="avviso" id="msgProfiloStrumento" hidden></div>
+            <div class="strumento-profilo-azioni">
+              <button class="btn-primary" type="submit" id="btnSalvaProfilo">Salva e apri il tool</button>
+              <a class="btn-link" href="#/reports">Annulla</a>
+            </div>
+          </form>
+        </div>
+
+        <div id="refertoAperto" hidden>
+          <div class="pagina-barra">
+            <div class="briciole" id="bricioleReferto" role="navigation" aria-label="Percorso"></div>
+            <span class="spacer"></span>
+            <span class="stato-salvataggio" id="statoReferto" role="status"></span>
+            <div class="segmenti" id="modoReferto" role="tablist">
+              <button type="button" class="on" data-modo="compila" role="tab">Compila</button>
+              <button type="button" data-modo="modifica" role="tab">Modifica modello</button>
+            </div>
+          </div>
+          <h1 class="pagina-titolo" id="titoloReferto" data-placeholder="Senza titolo"></h1>
+
+          <div class="compila-griglia" id="compilaReferto">
+            <div class="campi" id="campiReferto"></div>
+            <aside class="card anteprima-referto">
+              <div class="card-head">
+                <h2 class="card-title">Testo del referto</h2><span class="spacer"></span>
+                <button class="btn" type="button" id="btnAzzeraReferto">Azzera</button>
+                <button class="btn-primary" type="button" id="btnCopiaReferto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                  Copia</button>
+              </div>
+              <div class="card-body">
+                <pre class="testo-referto" id="testoReferto"></pre>
+                <p class="hint senza-margine">Il referto compilato resta solo in questa pagina e non viene salvato: copialo nel PACS. Nessun dato del paziente qui.</p>
+              </div>
+            </aside>
+          </div>
+
+          <div id="modificaReferto" hidden>
+            <p class="hint">Ogni campo ha le sue frasi: nel referto compaiono nell'ordine dei blocchi, raggruppate sotto la sezione che le precede. Nelle misure e nel testo libero <code>{valore}</code> viene sostituito con quanto scrivi. Il modello si salva da solo.</p>
+            <div class="editor-modello" id="editorModello"></div>
+            <div class="aggiungi-campi" id="aggiungiCampi"></div>
+            <div class="action-row spaziato">
+              <button class="btn-pericolo" type="button" id="btnEliminaReferto">Elimina questo pre-referto</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ════ sicurezza ════ -->
+  <!-- ════ Protocolli: Protocol Cards e strumenti TC ════ -->
+  <section class="vista page" data-vista="protocolli" hidden>
+    <header class="page-head pop-section">
+      <div class="kicker">Strumenti TC</div>
+      <h1>Protocolli</h1>
+      <p class="lead">Protocol Cards per scegliere e condividere i protocolli TC con i tecnici, e gli strumenti per il PC di reparto.</p>
+    </header>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">01</span><h2 class="card-title">Protocol Cards</h2></div>
+      <div class="card-body">
+        <div class="strumenti-elenco">
+          <a class="strumento-link" href="./protocol-cards/prototype/">
+            <span class="strumento-link-nome">App del telefono</span>
+            <span class="strumento-link-descr">Le tue card dei protocolli TC, con backup su Google Drive. Aprila dal telefono e aggiungila alla schermata Home.</span></a>
+          <a class="strumento-link" href="./protocol-cards/tecnico/">
+            <span class="strumento-link-nome">Pagina dei tecnici</span>
+            <span class="strumento-link-descr">Quello che vedono i tecnici quando inquadrano il QR di un protocollo.</span></a>
+          <a class="strumento-link" href="./protocol-cards/protocol-cards-pc.html" download>
+            <span class="strumento-link-nome">Tool per il PC di reparto</span>
+            <span class="strumento-link-descr">Un unico file HTML da copiare sulla chiavetta: legge la lista del RIS e si abbina al telefono con un QR.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">02</span><h2 class="card-title">Altri strumenti</h2></div>
+      <div class="card-body">
+        <div class="strumenti-elenco">
+          <a class="strumento-link" href="https://github.com/radios4ndbox-bot/DICOM-Grei/releases/latest/download/DICOM-Grei-Setup.exe">
+            <span class="strumento-link-nome">DICOM Grei</span>
+            <span class="strumento-link-descr">App per Windows: scarica l'installazione.</span></a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="vista page" data-vista="sicurezza" hidden>
+    <header class="page-head pop-section">
+      <div class="kicker">Area privata</div>
+      <h1>Sicurezza</h1>
+      <p class="lead">Telefono come chiave, PC collegati, codici di emergenza, sessioni e importazione degli appunti.</p>
+    </header>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">✓</span><h2 class="card-title">Stato dell'accesso</h2><span class="spacer"></span><span class="badge" id="badgeStato">—</span></div>
+      <div class="card-body"><ul class="checks" id="listaStato"></ul></div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">01</span><h2 class="card-title">Telefono come chiave</h2><span class="spacer"></span><span class="badge" id="badgeChiavi">—</span></div>
+      <div class="card-body">
+        <p class="hint senza-margine">Il telefono registrato resta collegato e approva l'accesso dei PC inquadrando il QR. Registralo dal browser che si apre quando inquadri un QR con la fotocamera (Safari su iPhone, di solito Chrome su Android).</p>
+        <ul class="fattori spaziato" id="listaChiavi"></ul>
+        <div class="avviso" id="msgChiavi" hidden></div>
+        <div id="registraChiave" hidden>
+          <div class="fields">
+            <label class="field"><span class="lab">Nome di questo dispositivo</span>
+              <input type="text" id="inNomeChiave" maxlength="60" placeholder="Telefono"></label>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" type="button" id="btnRegistraChiave">Registra questo dispositivo come chiave</button>
+          </div>
+        </div>
+        <p class="hint" id="notaChiave" hidden></p>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">02</span><h2 class="card-title">PC collegati con il QR</h2><span class="spacer"></span><span class="badge" id="badgePc">—</span></div>
+      <div class="card-body">
+        <p class="hint senza-margine">Ogni accesso approvato dal telefono vale al massimo 12 ore. «Chiudi» toglie subito l'accesso ai dati a quel PC.</p>
+        <ul class="fattori spaziato" id="listaPc"></ul>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">03</span><h2 class="card-title">App authenticator (impostazioni avanzate)</h2><span class="spacer"></span><span class="badge" id="badgeFattori">—</span></div>
+      <div class="card-body">
+        <ul class="fattori" id="listaFattori"></ul>
+        <div class="avviso" id="msgFattori" hidden></div>
+        <div id="nuovoFattore" hidden>
+          <div class="fields">
+            <label class="field"><span class="lab">Nome del dispositivo</span>
+              <input type="text" id="inNomeFattore" maxlength="40" placeholder="es. Tablet, Secondo telefono"></label>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" type="button" id="btnAvviaFattore">Continua</button>
+            <button class="btn" type="button" id="btnAnnullaFattore">Annulla</button>
+          </div>
+          <div data-registrazione="aggiuntivo"></div>
+        </div>
+        <div class="action-row" id="rigaAggiungi">
+          <button class="btn-secondary" type="button" id="btnAggiungiFattore">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Aggiungi dispositivo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">04</span><h2 class="card-title">Sessioni</h2></div>
+      <div class="card-body">
+        <p class="hint senza-margine">«Esci» chiude questa sessione. «Esci da tutti i dispositivi» revoca anche le sessioni rimaste aperte altrove, per esempio su un PC di reparto dove hai dimenticato di uscire.</p>
+        <div class="action-row">
+          <button class="btn" type="button" data-azione="esci-locale">Esci</button>
+          <button class="btn-pericolo" type="button" data-azione="esci-ovunque">Esci da tutti i dispositivi</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">05</span><h2 class="card-title">Se perdi il telefono</h2></div>
+      <div class="card-body testo">
+        <ol>
+          <li>Da un PC usa <b>«Altri metodi»</b>: email e password. Poi in «Telefono come chiave» premi <b>Revoca</b> sul telefono perso (ti chiederà il codice dell'app authenticator) e registra quello nuovo.</li>
+          <li>Se hai perso anche l'app authenticator, usa l'<b>altro dispositivo</b> TOTP registrato per il codice e rimuovi da qui quello perso.</li>
+          <li>Se non ne hai un altro: entra nella dashboard Supabase con il tuo account (che ha i suoi recovery codes), apri <b>SQL Editor</b> ed esegui
+            <code>delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'TUA_EMAIL');</code></li>
+          <li>Al login successivo CTomos ti chiederà di registrare un nuovo fattore.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card pop-section">
+      <div class="card-head"><span class="card-num">06</span><h2 class="card-title">Importa appunti</h2></div>
+      <div class="card-body">
+        <p class="hint senza-margine">Carica un file di appunti CTomos (.json). Gli esami già presenti, con stessa zona e titolo, ricevono le pagine che mancano.</p>
+        <label class="mod-check spaziato"><input type="checkbox" id="chkAggiornaImport"> Aggiorna anche le pagine e i pre-referti con lo stesso titolo (la versione precedente resta nella cronologia)</label>
+        <input type="file" id="fileImporta" accept=".json,application/json" hidden>
+        <div class="action-row">
+          <button class="btn-secondary" type="button" id="btnScegliImporta">Scegli il file…</button>
+          <button class="btn-primary" type="button" id="btnImporta" hidden>Importa</button>
+        </div>
+        <div class="avviso" id="msgImporta" hidden></div>
+        <ul class="import-riepilogo" id="riepilogoImporta"></ul>
+      </div>
+    </section>
+  </section>
+</main>
+
+<!-- preavviso di inattività -->
+<div class="banner-inattivita" id="bannerInattivita" role="alertdialog" aria-live="assertive" hidden>
+  <span>Logout per inattività tra <b id="secondiInattivita">60</b> s</span>
+  <button class="btn-primary" type="button" id="btnResta">Resta collegato</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- modello: registrazione di un fattore TOTP -->
+<!-- codice dell'authenticator per le impostazioni avanzate -->
+<dialog class="dlg-codice" id="dlgCodice" aria-labelledby="titoloCodice">
+  <form class="auth-card" id="formCodiceAvanzate" method="dialog" novalidate>
+    <div class="auth-icona">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>
+    </div>
+    <h2 class="auth-titolo" id="titoloCodice">Impostazione avanzata</h2>
+    <p class="auth-sub"><span id="motivoCodice"></span>: inserisci il codice a 6 cifre dell'app authenticator.</p>
+    <div class="avviso" id="msgCodice" hidden></div>
+    <label class="field" id="campoFattoreAvanzate" hidden><span class="lab">Dispositivo</span>
+      <select id="selFattoreAvanzate"></select></label>
+    <input class="codice" id="inCodiceAvanzate" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••" aria-label="Codice a 6 cifre">
+    <button class="btn-primary btn-largo" type="submit" id="btnVerificaAvanzate">Conferma</button>
+    <button class="btn-link" type="button" id="btnAnnullaCodice">Annulla</button>
+    <p class="hint auth-nota">Vale per il resto di questa sessione.</p>
+  </form>
+</dialog>
+
+<template id="tplRegistrazione">
+  <div class="registrazione">
+    <div class="reg-passo">
+      <span class="reg-num">1</span>
+      <div>
+        <p class="reg-titolo">Inquadra il QR con l'app authenticator</p>
+        <p class="hint">Google Authenticator, Microsoft Authenticator, Aegis, 2FAS…</p>
+        <div class="reg-qr"><img alt="QR code per l'app authenticator" data-qr></div>
+        <p class="hint">Non riesci a inquadrarlo? Inserisci a mano questa chiave. Puoi anche stamparla e conservarla in un luogo sicuro come copia di emergenza.</p>
+        <div class="reg-segreto"><code data-segreto></code><button class="btn" type="button" data-copia-segreto>Copia</button></div>
+      </div>
+    </div>
+    <div class="reg-passo">
+      <span class="reg-num">2</span>
+      <div>
+        <p class="reg-titolo">Inserisci il codice che compare nell'app</p>
+        <input class="codice" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Codice a 6 cifre" data-codice>
+        <div class="action-row"><button class="btn-primary" type="button" data-conferma>Attiva</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div class="app-footer"><span class="footer-riga">CTomos <span id="versioneSito"></span> · nessun dato paziente</span><span class="footer-riga">© 2026 <a href="https://structurad.it/" rel="noopener">StructuRad</a>. All rights reserved. Powered by RadioPako.</span></div>
+
+<!-- import map: generata da tools/versiona.mjs, non modificare a mano -->
+<script type="importmap">
+{
+  "imports": {
+    "./assets/js/app.js": "./assets/js/app.js?v=0.1.0",
+    "./assets/js/auth.js": "./assets/js/auth.js?v=0.1.0",
+    "./assets/js/chiave.js": "./assets/js/chiave.js?v=0.1.0",
+    "./assets/js/config.js": "./assets/js/config.js?v=0.1.0",
+    "./assets/js/configuratore3d.js": "./assets/js/configuratore3d.js?v=0.1.0",
+    "./assets/js/corpo3d.js": "./assets/js/corpo3d.js?v=0.1.0",
+    "./assets/js/diagnostica.js": "./assets/js/diagnostica.js?v=0.1.0",
+    "./assets/js/distretto3d.js": "./assets/js/distretto3d.js?v=0.1.0",
+    "./assets/js/editor.js": "./assets/js/editor.js?v=0.1.0",
+    "./assets/js/esame.js": "./assets/js/esame.js?v=0.1.0",
+    "./assets/js/esgar.js": "./assets/js/esgar.js?v=0.1.0",
+    "./assets/js/importa.js": "./assets/js/importa.js?v=0.1.0",
+    "./assets/js/inattivita.js": "./assets/js/inattivita.js?v=0.1.0",
+    "./assets/js/media.js": "./assets/js/media.js?v=0.1.0",
+    "./assets/js/nomodule.js": "./assets/js/nomodule.js?v=0.1.0",
+    "./assets/js/pagine.js": "./assets/js/pagine.js?v=0.1.0",
+    "./assets/js/progress.js": "./assets/js/progress.js?v=0.1.0",
+    "./assets/js/prova3d.js": "./assets/js/prova3d.js?v=0.1.0",
+    "./assets/js/referti.js": "./assets/js/referti.js?v=0.1.0",
+    "./assets/js/referto-modello.js": "./assets/js/referto-modello.js?v=0.1.0",
+    "./assets/js/render3d.js": "./assets/js/render3d.js?v=0.1.0",
+    "./assets/js/sb.js": "./assets/js/sb.js?v=0.1.0",
+    "./assets/js/scena3d.js": "./assets/js/scena3d.js?v=0.1.0",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=0.1.0",
+    "./assets/js/zone.js": "./assets/js/zone.js?v=0.1.0"
+  }
+}
+</script>
+<script src="vendor/supabase-js-2.119.2.umd.js"></script>
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
+<script type="module" src="assets/js/app.js?v=0.1.0"></script>
+</body>
+</html>
