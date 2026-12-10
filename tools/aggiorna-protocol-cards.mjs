@@ -31,6 +31,12 @@ fs.cpSync(path.join(fonte, 'prototype'), path.join(destinazione, 'prototype'), {
 });
 fs.mkdirSync(path.join(destinazione, 'tecnico'));
 fs.copyFileSync(path.join(fonte, 'tecnico', 'index.html'), path.join(destinazione, 'tecnico', 'index.html'));
+// moduli condivisi che l'app del telefono carica da ../desktop/
+const CONDIVISI = ['protocolli.js', 'canale.js', 'vendor/qrcode.js', 'vendor/LICENSE-qrcode-generator.txt'];
+fs.mkdirSync(path.join(destinazione, 'desktop', 'vendor'), { recursive: true });
+for (const f of CONDIVISI) fs.copyFileSync(path.join(fonte, 'desktop', f), path.join(destinazione, 'desktop', f));
+const mancanti = [...html.matchAll(/<script src="\.\.\/desktop\/([^"]+)"/g)].map((m) => m[1]).filter((f) => !CONDIVISI.includes(f));
+if (mancanti.length) { console.error(`L'app del telefono carica file non copiati: ${mancanti.join(', ')}`); process.exit(1); }
 // tool del PC: un file solo, da scaricare sulla chiavetta
 fs.copyFileSync(path.join(fonte, 'desktop', 'protocol-cards-pc.html'), path.join(destinazione, 'protocol-cards-pc.html'));
 // /protocol-cards/ porta all'app del telefono, conservando il frammento (#...) dell'abbinamento
