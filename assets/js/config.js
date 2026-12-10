@@ -18,7 +18,7 @@ export const METODICA = 'tc';
 export const APP = {
   nome: 'CTomos',
   firma: 'by StructuRad',
-  versione: '0.1.0',
+  versione: '0.2.0',
 };
 
 // Strumenti esterni di CT reports (a pagina intera, nella stessa scheda), mostrati anche nella

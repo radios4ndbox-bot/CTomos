@@ -39,6 +39,10 @@ Neuro, collo, rachide, torace e polmoni, cuore e coronarie, aorta e vasi, fegato
 4. **Telefono come chiave.** Registralo anche da **tc.structurad.it**: la sessione del telefono è legata all'indirizzo del sito.
 5. **Google Drive di Protocol Cards.** Nel progetto Google Cloud «Protocol Cards» l'origine resta `https://tc.structurad.it`; l'URI di reindirizzamento diventa `https://tc.structurad.it/protocol-cards/prototype/index.html`.
 
+## Accesso unificato
+
+Un solo accesso per MRInsight, CTomos ed ESGAR: la sessione sta nei cookie `structurad-auth.N` del dominio `.structurad.it` (`assets/js/sb.js`, identico a quello di MRInsight). Sul PC finisce chiudendo il browser o con «Esci» dal profilo in alto a destra, che esce da tutte le metodiche; nessun logout per inattività. Il telefono chiave resta collegato e approva i QR di entrambi gli hub. Dettagli nel README di MRInsight.
+
 ## Protocol Cards
 
 La fonte è il repository Protocols_Cards. Per aggiornare la copia:
